@@ -1,0 +1,17 @@
+# C++ / CMake
+sandbox/build/
+*.o
+*.a
+*.out
+
+# Go
+control-plane/bin/
+
+# Web
+web/node_modules/
+web/.next/
+
+# Editor / OS
+.vscode/
+.DS_Store
+*.swp
