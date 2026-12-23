@@ -22,7 +22,7 @@
     | `STORAGE_LIMIT` | Storage limit exceeded |
     | `SYSCALL_VIOLATION` | Configured syscall policy violated |
     | `CANCELLED` | Job Execution was cancelled |
-    | `INFRASTRUCTURE_ERROR` | RunForge encountered an infrastructure failure |
+    | `INFRASTRUCTURE_ERROR` | Fuuori encountered an infrastructure failure |
 
     For runtime failures, the result must include:
     - exit_code: process exit code, if available

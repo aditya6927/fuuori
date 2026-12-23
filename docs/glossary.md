@@ -51,6 +51,7 @@ The process can still burn up CPU or RAM. A cgroup is a kernel feature that grou
 ### 5. Seccomp (Secure Computing)
 
 A program can still ask the kernel for hundreds of different syscalls; some may contain security bugs. Seccomp attaches a filter to the process, allowing only allowed syscalls. A forbidden syscall is killed immediately by the kernel.
+Seccomp supports several filter actions, including returning errors, delivering signals and terminating processes
 
 ---
 
