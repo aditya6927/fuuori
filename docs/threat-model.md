@@ -19,7 +19,7 @@ A user who can send arbitrary HTTP API requests and submit malicious C++ source 
 
 ## Threat Matrix
 
-| Threat Category | Attack Example | Planned RunForge Mitigation |
+| Threat Category | Attack Example | Planned Fuuori Mitigation |
 | --- | --- | --- |
 | **Resource exhaustion** | Infinite loop (`while(true){}`), allocating 10 GB RAM, fork bomb (`fork()` in a loop), printing gigabytes to stdout, filling `/tmp` | cgroup v2 hard caps (`cpu.max`, `memory.max`, `memory.oom.group`, `pids.max`), supervisor monotonic wall-clock deadline, bounded output capture with continuous draining, bounded writable workspace and file-size limits |
 | **Compiler abuse** | C++ template/macro explosion, `#include </dev/random>`, triggering compiler bugs | Separate restricted compile stage with its own resource limits, read-only toolchain mount, and dedicated compiler seccomp policy |
