@@ -85,9 +85,9 @@ Two critical handoffs:
 3. **Two-Stage Separation Rule:** Treat the compiler as handling attacker-controlled input. Stage 1 mounts the compiler toolchain read-only with a bounded writable workspace and extracts only the compiled binary. Stage 2 launches that binary in a brand-new runtime environment with its own limits and security policy, with zero access to the compiler's workspace
 
 ## Deployment Topologies
-1. **Phase 1 (local dev):** Single Ubuntu Linux environment, with all components running locally. Final cgroup delegation, mount behavior, and sandbox assumptions will be re-validated on a conventional Linux VM because WSL2 is not identical to a standalone Linux server
+1. **local development:** Single Ubuntu Linux environment, with all components running locally. Final cgroup delegation, mount behavior, and sandbox assumptions will be re-validated on a conventional Linux VM because WSL2 is not identical to a standalone Linux server
 
-2. **Phase 2 (distributed deployment):** Static frontend hosting, Control Plane API on a Linux VM, PostgreSQL on a private network, and dedicated Linux Worker VMs making outbound TLS connections to the Control Plane. Untrusted code is never executed on the public API host
+2. **distributed deployment:** Static frontend hosting, Control Plane API on a Linux VM, PostgreSQL on a private network, and dedicated Linux Worker VMs making outbound TLS connections to the Control Plane. Untrusted code is never executed on the public API host
 
 ## Open Design Decisions
 - Exact structured request/result IPC protocol between Go worker and C++ executor
