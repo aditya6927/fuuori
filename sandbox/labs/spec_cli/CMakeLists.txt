@@ -1,0 +1,47 @@
+cmake_minimum_required(VERSION 4.2)
+project(fuuori_spec LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Shared compile/link settings applied to every target in this lab
+add_library(fuuori_warnings INTERFACE)
+target_compile_options(fuuori_warnings INTERFACE
+    -Wall
+    -Wextra
+    -Wpedantic
+    -Wshadow
+    -Wconversion
+
+    # Debug-only compiler options
+    $<$<CONFIG:Debug>:-g>
+    $<$<CONFIG:Debug>:-O0>
+
+    # AddressSanitizer and UndefinedBehaviorSanitizer
+    $<$<CONFIG:Debug>:-fsanitize=address,undefined>
+    $<$<CONFIG:Debug>:-fno-omit-frame-pointer>
+)
+
+# Sanitizer runtime must also be linked into executables
+target_link_options(fuuori_warnings INTERFACE
+    $<$<CONFIG:Debug>:-fsanitize=address,undefined>
+)
+
+# CLI executable
+add_executable(fuuori-spec
+    src/main.cpp
+)
+target_include_directories(fuuori-spec PRIVATE include)
+target_link_libraries(fuuori-spec PRIVATE fuuori_warnings)
+
+# Automated test executable
+enable_testing()
+add_executable(spec_test
+    tests/spec_test.cpp
+)
+
+target_include_directories(spec_test PRIVATE include)
+target_link_libraries(spec_test PRIVATE fuuori_warnings)
+
+add_test(NAME spec_unit_tests COMMAND spec_test)
