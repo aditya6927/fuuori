@@ -28,20 +28,24 @@ target_link_options(fuuori_warnings INTERFACE
     $<$<CONFIG:Debug>:-fsanitize=address,undefined>
 )
 
+# Shared core library used by both the CLI and unit tests
+add_library(fuuori_spec_lib STATIC
+    src/config.cpp
+)
+target_include_directories(fuuori_spec_lib PUBLIC include)
+target_link_libraries(fuuori_spec_lib PUBLIC fuuori_warnings)
+
 # CLI executable
 add_executable(fuuori-spec
     src/main.cpp
 )
-target_include_directories(fuuori-spec PRIVATE include)
-target_link_libraries(fuuori-spec PRIVATE fuuori_warnings)
+target_link_libraries(fuuori-spec PRIVATE fuuori_spec_lib)
 
 # Automated test executable
 enable_testing()
 add_executable(spec_test
     tests/spec_test.cpp
 )
-
-target_include_directories(spec_test PRIVATE include)
-target_link_libraries(spec_test PRIVATE fuuori_warnings)
+target_link_libraries(spec_test PRIVATE fuuori_spec_lib)
 
 add_test(NAME spec_unit_tests COMMAND spec_test)
