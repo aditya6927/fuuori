@@ -1,8 +1,10 @@
 # C++ / CMake
-sandbox/build/
+build/
+cmake-build-*/
 *.o
 *.a
 *.out
+*.so
 
 # Go
 control-plane/bin/
