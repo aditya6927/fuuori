@@ -150,6 +150,57 @@ void test_missing_file() {
     EXPECT(res.error().line == 0);
 }
 
+// validation of input
+fuuori::ExecutionSpec valid_spec() {
+    return {
+        .language = "cpp23",
+        .source_path = "/tmp/solution.cpp",
+        .timeout_ms = 2000,
+        .memory_mb = 256,
+        .max_output_bytes = 65536
+    };
+}
+
+fuuori::ExecutionSpec invalid_spec() {
+    return {
+        .language = "python",
+        .source_path = "",
+        .timeout_ms = 0,
+        .memory_mb = 0,
+        .max_output_bytes = 0
+    };
+}
+
+void test_invalid_spec() {
+    auto V = valid_spec();
+    auto I = invalid_spec();
+
+    std::swap(V.timeout_ms, I.timeout_ms);
+    auto res = fuuori::validate_spec(V);
+    std::swap(V.timeout_ms, I.timeout_ms);
+    EXPECT(!res.has_value());
+
+    std::swap(V.memory_mb, I.memory_mb);
+    res = fuuori::validate_spec(V);
+    std::swap(V.memory_mb, I.memory_mb);
+    EXPECT(!res.has_value());
+    
+    std::swap(V.max_output_bytes, I.max_output_bytes);
+    res = fuuori::validate_spec(V);
+    std::swap(V.max_output_bytes, I.max_output_bytes);
+    EXPECT(!res.has_value());
+
+    std::swap(V.language, I.language);
+    res = fuuori::validate_spec(V);
+    std::swap(V.language, I.language);
+    EXPECT(!res.has_value());
+
+    std::swap(V.source_path, I.source_path);
+    res = fuuori::validate_spec(V);
+    std::swap(V.source_path, I.source_path);
+    EXPECT(!res.has_value());
+}
+
 }  // namespace
 int main() {
     test_valid_config_with_comments_and_whitespace();
@@ -159,6 +210,7 @@ int main() {
     test_duplicate_key();
     test_invalid_integers();
     test_missing_file();
+    test_invalid_spec();
 
     if (failures > 0) {
         std::cerr << failures << " tests failed\n";

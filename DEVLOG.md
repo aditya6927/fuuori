@@ -12,3 +12,7 @@
 - **Go Toolchain:** `go1.26.8 linux/amd64`
 - **cgroups:** `cgroup2fs` (unified cgroups v2 active)
 - **Available Controllers:** `cpuset`, `cpu`, `io`, `memory`, `hugetlb`, `pids`, `rdma`
+
+## 2026-12-28
+add config (ExecutionSpec), and unit tests
+add validator + tests on boundary

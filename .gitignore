@@ -17,3 +17,6 @@ web/.next/
 .vscode/
 .DS_Store
 *.swp
+
+# notes taken during development
+notes.md

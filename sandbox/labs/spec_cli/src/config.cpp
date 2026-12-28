@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <unordered_set>
+#include <expected>
 
 namespace fuuori {
 
@@ -117,6 +118,44 @@ std::expected<ExecutionSpec, ConfigError> load_config_file(const std::filesystem
     }
 
     return parse_config_text(buffer.str());
+}
+
+std::expected<void, ConfigError> validate_spec(const ExecutionSpec& spec) {
+    if(spec.language != "cpp23") {
+        return std::unexpected(
+            ConfigError{0, "Unsupported language: " + spec.language});
+    }
+
+    if(spec.source_path.empty()) {
+        return std::unexpected(
+            ConfigError{0, "source_path cannot be empty"});
+    }
+
+    if(spec.timeout_ms < kTimeoutMs.Min || spec.timeout_ms > kTimeoutMs.Max) {
+        return std::unexpected(
+            ConfigError{0, "timeout_ms must be between "
+                            + std::to_string(kTimeoutMs.Min)
+                            + " and "
+                            + std::to_string(kTimeoutMs.Max)});
+    }
+
+    if(spec.memory_mb < kMemoryMb.Min || spec.memory_mb > kMemoryMb.Max) {
+        return std::unexpected(
+            ConfigError{0, "memory_mb must be between "
+                            + std::to_string(kMemoryMb.Min)
+                            + " and "
+                            + std::to_string(kMemoryMb.Max)});
+    }
+
+    if(spec.max_output_bytes < kOutputBytes.Min || spec.max_output_bytes > kOutputBytes.Max) {
+        return std::unexpected(
+            ConfigError{0, "max_output_bytes must be between "
+                            + std::to_string(kOutputBytes.Min)
+                            + " and "
+                            + std::to_string(kOutputBytes.Max)});
+    }
+
+    return {};
 }
 
 }

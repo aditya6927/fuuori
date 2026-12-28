@@ -22,10 +22,21 @@ struct ConfigError {
     std::string message;
 };
 
+struct Range {
+    std::int64_t Min = 0;
+    std::int64_t Max = 0;
+};
+
+inline constexpr Range kTimeoutMs{1, 60000};
+inline constexpr Range kMemoryMb{16, 4096};
+inline constexpr Range kOutputBytes{1, 1024 * 1024 * 10};
+
 // Pure in-memory parser (easy to unit-test without touching disk)
 [[nodiscard]]std::expected<ExecutionSpec, ConfigError> parse_config_text(std::string_view text);
 
 // Reads the file from disk and delegates to parse_config_text()
 [[nodiscard]]std::expected<ExecutionSpec, ConfigError> load_config_file(const std::filesystem::path& path);
 
+// validates the input ExecutionSpec against the constraints defined using Range struct
+[[nodiscard]]std::expected<void, ConfigError> validate_spec(const ExecutionSpec& spec);
 }
