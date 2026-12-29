@@ -1,5 +1,6 @@
 #include "fuuori/config.hpp"
 #include "fuuori/cli.hpp"
+#include "fuuori/json_output.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -339,6 +340,28 @@ void test_cli_override_flow() {
     EXPECT(!bad_validation.has_value());
 }
 
+// json tests
+void test_escape_json_string() {
+    EXPECT(fuuori::escape_json_string(R"(say "hello")") == R"(say \"hello\")");
+    EXPECT(fuuori::escape_json_string(R"(C:\temp\main.cpp)") == R"(C:\\temp\\main.cpp)");
+    EXPECT(fuuori::escape_json_string("line1\nline2\tend") == R"(line1\nline2\tend)");
+
+    const std::string control_input = std::string(1, '\x01');
+    EXPECT(fuuori::escape_json_string(control_input) == R"(\u0001)");
+}
+
+void test_format_spec_json() {
+    fuuori::ExecutionSpec spec = valid_spec();
+
+    spec.source_path = R"(C:\tmp\"weird"\main.cpp)";
+
+    const std::string json = fuuori::format_spec_json(spec);
+
+    const std::string expected = R"(C:\\tmp\\\"weird\"\\main.cpp)";
+
+    EXPECT(json.find(expected) != std::string::npos);
+}
+
 }  // namespace
 int main() {
     test_valid_config_with_comments_and_whitespace();
@@ -351,6 +374,8 @@ int main() {
     test_invalid_spec();
     test_cli();
     test_cli_override_flow();
+    test_escape_json_string();
+    test_format_spec_json();
 
     if(failures > 0) {
         std::cerr << failures << " tests failed\n";

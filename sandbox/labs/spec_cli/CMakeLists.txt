@@ -32,6 +32,7 @@ target_link_options(fuuori_warnings INTERFACE
 add_library(fuuori_spec_lib STATIC
     src/config.cpp
     src/cli.cpp
+    src/json_output.cpp
 )
 target_include_directories(fuuori_spec_lib PUBLIC include)
 target_link_libraries(fuuori_spec_lib PUBLIC fuuori_warnings)

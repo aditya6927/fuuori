@@ -17,6 +17,23 @@
 add config (ExecutionSpec), and unit tests
 add validator + tests on boundary
 
-## 2016-12-29
+## 2026-12-29
 CliError, CliOptions, and parsing, cli tests passed
+-` R"(...)”` is a C++ raw string literal. It lets you write backslashes and quotes without C++ interpreting them as escape sequences
 
+- `<span>`: a view over contiguous data, A span lets a function access a sequence of elements without owning or copying them
+
+## 2026-12-30
+cli built, tested
+Used `strace` to inspect file and system-call behaviour.
+- **File descriptor allocation:** `valid.conf` was opened as FD 3.
+Linux generally assigns the lowest available file descriptor. FDs 0, 1, and 2 are conventionally stdin, stdout, and stderr.
+
+- **O_CLOEXEC:** Observed on shared-library file descriptors.
+This flag causes the descriptor to close automatically when a successful `execve()` replaces the process image.
+
+- **stdout vs stderr:** Observed different write behaviour.
+stdout was attached to a terminal and appeared line-buffered, while stderr writes appeared immediately.
+
+- **Sanitizer runtime:** Observed `write(5, ...)` calls.
+These appeared to originate from the sanitizer runtime; investigate further if their exact purpose becomes relevant.
