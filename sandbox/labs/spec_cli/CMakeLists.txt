@@ -31,6 +31,7 @@ target_link_options(fuuori_warnings INTERFACE
 # Shared core library used by both the CLI and unit tests
 add_library(fuuori_spec_lib STATIC
     src/config.cpp
+    src/cli.cpp
 )
 target_include_directories(fuuori_spec_lib PUBLIC include)
 target_link_libraries(fuuori_spec_lib PUBLIC fuuori_warnings)

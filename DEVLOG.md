@@ -16,3 +16,7 @@
 ## 2026-12-28
 add config (ExecutionSpec), and unit tests
 add validator + tests on boundary
+
+## 2016-12-29
+CliError, CliOptions, and parsing, cli tests passed
+

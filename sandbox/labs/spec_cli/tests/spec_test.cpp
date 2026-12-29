@@ -1,4 +1,5 @@
 #include "fuuori/config.hpp"
+#include "fuuori/cli.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -10,7 +11,7 @@ namespace {
 int failures = 0;
 
 void expect(bool condition, std::string_view msg, int line) {
-    if (!condition) {
+    if(!condition) {
         std::cerr << "FAIL (line " << line << "): " << msg << '\n';
         ++failures;
     }
@@ -40,7 +41,7 @@ void test_valid_config_with_comments_and_whitespace() {
     auto res = fuuori::parse_config_text(input);
 
     EXPECT(res.has_value());
-    if (!res) return;
+    if(!res) return;
 
     expect_valid(*res);
 }
@@ -51,7 +52,7 @@ void test_crlf_line_endings() {
     auto res = fuuori::parse_config_text(input);
 
     EXPECT(res.has_value());
-    if (!res) return;
+    if(!res) return;
 
     expect_valid(*res);
 }
@@ -136,7 +137,7 @@ void test_invalid_integers() {
 
         auto res = fuuori::parse_config_text(bad_input);
         expect(!res.has_value(), bad, __LINE__);
-        if (res) continue;
+        if(res) continue;
         EXPECT(res.error().line == 8);
     }
 }
@@ -165,9 +166,9 @@ fuuori::ExecutionSpec invalid_spec() {
     return {
         .language = "python",
         .source_path = "",
-        .timeout_ms = 0,
-        .memory_mb = 0,
-        .max_output_bytes = 0
+        .timeout_ms = 60001,
+        .memory_mb = 4097,
+        .max_output_bytes = 10 * 1024 * 1024 + 1
     };
 }
 
@@ -201,6 +202,143 @@ void test_invalid_spec() {
     EXPECT(!res.has_value());
 }
 
+
+// cli test
+void test_cli() {
+    constexpr std::string_view args1[] = {
+        "fuuori-spec",
+        "--help",
+        "--bogus"
+    };
+    auto res = fuuori::parse_args(args1);
+    EXPECT(res.has_value());
+    EXPECT(res->show_help);
+
+    constexpr std::string_view args2[] = {
+        "fuuori-spec",
+        "--bogus",
+        "--help"
+    };
+    res = fuuori::parse_args(args2);
+    EXPECT(!res.has_value());
+
+    constexpr std::string_view args3[] = {
+        "fuuori-spec",
+        "--config",
+        ""
+    };
+    res = fuuori::parse_args(args3);
+    EXPECT(!res.has_value());
+
+    constexpr std::string_view args4[] = {
+        "fuuori-spec",
+        "--config"
+    };
+    res = fuuori::parse_args(args4);
+    EXPECT(!res.has_value());
+
+    constexpr std::string_view args5[] = {
+        "fuuori-spec"
+    };
+    res = fuuori::parse_args(args5);
+    EXPECT(!res.has_value());
+
+    constexpr std::string_view args6[] = {
+        "fuuori-spec",
+        "--config", "a.conf",
+        "--timeout-ms", "-1"
+    };
+    res = fuuori::parse_args(args6);
+    EXPECT(res.has_value());
+
+    constexpr std::string_view args7[] = {
+        "fuuori-spec",
+        "--config", "a.conf", "--config", "b.conf"
+    };
+    res = fuuori::parse_args(args7);
+    EXPECT(!res.has_value());
+
+    constexpr std::string_view args8[] = {
+        "fuuori-spec",
+        "--config", "a.conf",
+        "--timeout-ms", "12abc"
+    };
+    res = fuuori::parse_args(args8);
+    EXPECT(!res.has_value());
+
+    constexpr std::string_view args9[] = {
+        "fuuori-spec",
+        "--config", "a.conf",
+        "--timeout-ms", "999999999999999999999999999"
+    };
+    res = fuuori::parse_args(args9);
+    EXPECT(!res.has_value());
+}
+
+void test_cli_override_flow() {
+    constexpr std::string_view config = R"(
+        language = cpp23
+        source_path = /tmp/solution.cpp
+        timeout_ms = 2000
+        memory_mb = 256
+        max_output_bytes = 65536
+    )";
+
+    auto spec = fuuori::parse_config_text(config);
+
+    EXPECT(spec.has_value());
+    if(!spec) return;
+
+    constexpr std::string_view args[] = {
+        "fuuori-spec",
+        "--config", "test.conf",
+        "--timeout-ms", "5000",
+        "--memory-mb", "512"
+    };
+
+    auto options = fuuori::parse_args(args);
+
+    EXPECT(options.has_value());
+    if(!options) return;
+
+    if(options->timeout_ms_override) {
+        spec->timeout_ms = *options->timeout_ms_override;
+    }
+
+    if (options->memory_mb_override) {
+        spec->memory_mb = *options->memory_mb_override;
+    }
+
+    auto validation = fuuori::validate_spec(*spec);
+
+    EXPECT(validation.has_value());
+    EXPECT(spec->timeout_ms == 5000);
+    EXPECT(spec->memory_mb == 512);
+
+
+    // out-of-range override: CLI parsing succeeds, validation rejects it.
+    constexpr std::string_view bad_args[] = {
+        "fuuori-spec",
+        "--config", "test.conf",
+        "--memory-mb", "99999"
+    };
+
+    auto bad_options = fuuori::parse_args(bad_args);
+    EXPECT(bad_options.has_value());
+    if (!bad_options) return;
+
+    auto bad_spec = fuuori::parse_config_text(config);
+    EXPECT(bad_spec.has_value());
+    if (!bad_spec) return;
+
+    if (bad_options->memory_mb_override) {
+        bad_spec->memory_mb = *bad_options->memory_mb_override;
+    }
+
+    auto bad_validation = fuuori::validate_spec(*bad_spec);
+    EXPECT(!bad_validation.has_value());
+}
+
 }  // namespace
 int main() {
     test_valid_config_with_comments_and_whitespace();
@@ -211,8 +349,10 @@ int main() {
     test_invalid_integers();
     test_missing_file();
     test_invalid_spec();
+    test_cli();
+    test_cli_override_flow();
 
-    if (failures > 0) {
+    if(failures > 0) {
         std::cerr << failures << " tests failed\n";
         return EXIT_FAILURE;
     }
