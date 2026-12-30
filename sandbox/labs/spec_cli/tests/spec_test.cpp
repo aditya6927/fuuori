@@ -167,7 +167,7 @@ void test_missing_file() {
 fuuori::ExecutionSpec valid_spec() {
     return {
         .language = "cpp23",
-        .source_path = "/tmp/solution.cpp",
+        .source_path = "😀/hello世界",
         .timeout_ms = 2000,
         .memory_mb = 256,
         .max_output_bytes = 65536
@@ -177,7 +177,7 @@ fuuori::ExecutionSpec valid_spec() {
 fuuori::ExecutionSpec invalid_spec() {
     return {
         .language = "python",
-        .source_path = std::string{"/tmp\0/solution.cpp", 18},
+        .source_path = "\xC0\xAF",
         .timeout_ms = 60001,
         .memory_mb = 4097,
         .max_output_bytes = 10 * 1024 * 1024 + 1
@@ -188,8 +188,11 @@ void test_invalid_spec() {
     auto V = valid_spec();
     auto I = invalid_spec();
 
-    std::swap(V.timeout_ms, I.timeout_ms);
     auto res = fuuori::validate_spec(V);
+    EXPECT(res.has_value());
+
+    std::swap(V.timeout_ms, I.timeout_ms);
+    res = fuuori::validate_spec(V);
     std::swap(V.timeout_ms, I.timeout_ms);
     EXPECT(!res.has_value());
 

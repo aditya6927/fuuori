@@ -38,65 +38,55 @@ namespace {
     }
 
     bool is_valid_utf8(std::string_view input) {
-        std::size_t n = input.size();
+        const std::size_t n = input.size();
+        std::size_t i = 0;
 
-        for(std::size_t i = 0; i < n; i++) {
+        while (i < n) {
             const auto byte = static_cast<std::uint8_t>(input[i]);
 
-            //ascii U+0000 to U+007F
-            if(byte <= 0x7F) {
-                i++;
+            // ASCII: U+0000 to U+007F
+            if (byte <= 0x7F) {
+                i += 1;
                 continue;
             }
 
-            // two-byte sequence:
-            // leading byte: C2-DF
-            if(byte >= 0xC2 && byte <= 0xDF) {
-                if(i + 1 == n) return false;
+            // Two-byte sequence: C2-DF
+            if (byte >= 0xC2 && byte <= 0xDF) {
+                if (i + 1 >= n) return false;
 
                 const auto b1 = static_cast<std::uint8_t>(input[i + 1]);
-                if((b1 & 0xC0) != 0x80) return false;
+
+                if ((b1 & 0xC0) != 0x80) return false;
 
                 i += 2;
                 continue;
             }
 
-            // Three-byte sequence:
-            // Leading byte: E0-EF
+            // Three-byte sequence: E0-EF
             if (byte >= 0xE0 && byte <= 0xEF) {
-                if (i + 2 >= input.size()) {
-                    return false;
-                }
+                if (i + 2 >= n) return false;
 
                 const auto b1 = static_cast<std::uint8_t>(input[i + 1]);
                 const auto b2 = static_cast<std::uint8_t>(input[i + 2]);
 
-                // Both bytes must be continuation bytes.
                 if ((b1 & 0xC0) != 0x80 ||
                     (b2 & 0xC0) != 0x80) {
                     return false;
                 }
 
                 // Reject overlong encodings.
-                if (byte == 0xE0 && b1 < 0xA0) {
-                    return false;
-                }
+                if (byte == 0xE0 && b1 < 0xA0) return false;
 
-                // Reject UTF-16 surrogate range U+D800-U+DFFF.
-                if (byte == 0xED && b1 >= 0xA0) {
-                    return false;
-                }
+                // Reject UTF-16 surrogate range.
+                if (byte == 0xED && b1 >= 0xA0) return false;
 
                 i += 3;
                 continue;
             }
 
-            // Four-byte sequence:
-            // Leading byte: F0-F4
+            // Four-byte sequence: F0-F4
             if (byte >= 0xF0 && byte <= 0xF4) {
-                if (i + 3 >= input.size()) {
-                    return false;
-                }
+                if (i + 3 >= n) return false;
 
                 const auto b1 = static_cast<std::uint8_t>(input[i + 1]);
                 const auto b2 = static_cast<std::uint8_t>(input[i + 2]);
@@ -109,27 +99,22 @@ namespace {
                 }
 
                 // Reject overlong encodings.
-                if (byte == 0xF0 && b1 < 0x90) {
-                    return false;
-                }
+                if (byte == 0xF0 && b1 < 0x90) return false;
 
                 // Reject code points beyond U+10FFFF.
-                if (byte == 0xF4 && b1 > 0x8F) {
-                    return false;
-                }
+                if (byte == 0xF4 && b1 > 0x8F) return false;
 
                 i += 4;
                 continue;
             }
 
-            // Invalid leading byte:
-            // Includes continuation bytes, C0-C1, and F5-FF.
+            // Invalid leading byte.
             return false;
         }
 
         return true;
-
     }
+
 }
 
 std::expected<ExecutionSpec, ConfigError> parse_config_text(std::string_view text) {
