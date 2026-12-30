@@ -37,3 +37,10 @@ stdout was attached to a terminal and appeared line-buffered, while stderr write
 
 - **Sanitizer runtime:** Observed `write(5, ...)` calls.
 These appeared to originate from the sanitizer runtime; investigate further if their exact purpose becomes relevant.
+
+cpp:
+- `gcount()` tells you how many bytes were actually read. this is better than `std::ostringstream` as, `std::ostringstream buffer; buffer << file.rdbuf();` reads the entire file into memory before you get a chance to check its size.
+
+- Opening with `std::ios::binary` makes the byte limit precise, avoiding text-mode newline translation on platforms where that applies
+
+- rejected invalid utf8 in source_path 

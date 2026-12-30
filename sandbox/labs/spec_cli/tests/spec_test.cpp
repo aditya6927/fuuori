@@ -143,6 +143,17 @@ void test_invalid_integers() {
     }
 }
 
+void test_directory_as_config_file() {
+    const auto path = std::filesystem::temp_directory_path();
+
+    auto res = fuuori::load_config_file(path);
+
+    EXPECT(!res.has_value());
+    if (res) return;
+
+    EXPECT(res.error().line == 0);
+}
+
 void test_missing_file() {
     auto res = fuuori::load_config_file("nonexistent_file.txt");
 
@@ -166,7 +177,7 @@ fuuori::ExecutionSpec valid_spec() {
 fuuori::ExecutionSpec invalid_spec() {
     return {
         .language = "python",
-        .source_path = "",
+        .source_path = std::string{"/tmp\0/solution.cpp", 18},
         .timeout_ms = 60001,
         .memory_mb = 4097,
         .max_output_bytes = 10 * 1024 * 1024 + 1
@@ -371,6 +382,7 @@ int main() {
     test_duplicate_key();
     test_invalid_integers();
     test_missing_file();
+    test_directory_as_config_file();
     test_invalid_spec();
     test_cli();
     test_cli_override_flow();

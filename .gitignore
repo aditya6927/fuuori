@@ -1,6 +1,7 @@
 # C++ / CMake
 build/
 cmake-build-*/
+build-sanitized
 *.o
 *.a
 *.out

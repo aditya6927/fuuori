@@ -5,6 +5,25 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(FUUORI_ENABLE_SANITIZERS
+    "Enable AddressSanitizer and UndefinedBehaviorSanitizer"
+    OFF
+)
+
+if(FUUORI_ENABLE_SANITIZERS)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        add_compile_options(
+            -fsanitize=address,undefined
+            -fno-omit-frame-pointer
+        )
+        add_link_options(
+            -fsanitize=address,undefined
+        )
+    else()
+        message(FATAL_ERROR "Sanitizers are not supported by this compiler")
+    endif()
+endif()
+
 # Shared compile/link settings applied to every target in this lab
 add_library(fuuori_warnings INTERFACE)
 target_compile_options(fuuori_warnings INTERFACE
@@ -51,3 +70,4 @@ add_executable(spec_test
 target_link_libraries(spec_test PRIVATE fuuori_spec_lib)
 
 add_test(NAME spec_unit_tests COMMAND spec_test)
+
